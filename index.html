@@ -1,64 +1,172 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Tic Tac Toe - My First Game</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
     <style>
-        body { font-family: 'Arial', sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f0f0; }
-        .board { display: grid; grid-template-columns: repeat(3, 100px); grid-gap: 5px; margin-top: 20px; }
-        .cell { width: 100px; height: 100px; background-color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; cursor: pointer; border: 2px solid #333; }
-        .cell:hover { background-color: #ddd; }
-        h1 { color: #333; }
+        /* ২.৪ ডিসপ্লের জন্য বিশেষ ডিজাইন */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            margin: 0;
+            padding: 5px;
+            background-color: #000;
+            color: white;
+            overflow: hidden; /* স্ক্রিন যাতে না নড়ে */
+        }
+
+        /* উপরের ছোট জ্বলজ্বলে শিরোনাম */
+        .header-title {
+            font-size: 1.2rem; /* সাইজ ছোট করা হয়েছে */
+            font-weight: bold;
+            margin: 5px 0;
+            animation: neon-glow 2s infinite alternate;
+        }
+
+        #status {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        /* ছোট গেম বোর্ড (২৪০px এর ভেতরে ফিট হবে) */
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(3, 60px);
+            gap: 5px;
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            background-color: #222;
+            border: 1px solid #444;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cell.x { color: #ff4757; text-shadow: 0 0 5px #ff4757; }
+        .cell.o { color: #2ed573; text-shadow: 0 0 5px #2ed573; }
+
+        button {
+            margin-top: 10px;
+            padding: 5px 15px;
+            font-size: 0.7rem;
+            background-color: #333;
+            color: white;
+            border: 1px solid #777;
+            border-radius: 3px;
+        }
+
+        /* নিচের ছোট রঙিন ফুটার */
+        footer {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 0.65rem; /* ছোট স্ক্রিনের জন্য পারফেক্ট */
+            font-weight: bold;
+            animation: neon-glow 3s infinite alternate;
+            white-space: nowrap;
+        }
+
+        /* সব কালার হওয়ার এনিমেশন */
+        @keyframes neon-glow {
+            0% { color: #ff0000; text-shadow: 0 0 5px #ff0000; }
+            25% { color: #00ff00; text-shadow: 0 0 5px #00ff00; }
+            50% { color: #0000ff; text-shadow: 0 0 5px #0000ff; }
+            75% { color: #ffff00; text-shadow: 0 0 5px #ffff00; }
+            100% { color: #ff00ff; text-shadow: 0 0 5px #ff00ff; }
+        }
     </style>
 </head>
 <body>
 
-    <h1>কাটাকুটি খেলা (Tic Tac Toe)</h1>
-    <div class="board" id="board">
-        <div class="cell" onclick="makeMove(this, 0)"></div>
-        <div class="cell" onclick="makeMove(this, 1)"></div>
-        <div class="cell" onclick="makeMove(this, 2)"></div>
-        <div class="cell" onclick="makeMove(this, 3)"></div>
-        <div class="cell" onclick="makeMove(this, 4)"></div>
-        <div class="cell" onclick="makeMove(this, 5)"></div>
-        <div class="cell" onclick="makeMove(this, 6)"></div>
-        <div class="cell" onclick="makeMove(this, 7)"></div>
-        <div class="cell" onclick="makeMove(this, 8)"></div>
+    <div class="header-title">Tic Tac Toe</div>
+    <div id="status">X's Turn</div>
+
+    <div class="game-container" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
     </div>
-    <h2 id="status">প্লেয়ার X এর পালা</h2>
-    <button onclick="resetGame()">রিসেট গেম</button>
+
+    <button onclick="resetGame()">Reset</button>
+
+    <footer>
+        <p class="footer-text">Developed & Owned By (Cloudphonebd)</p>
+    </footer>
 
     <script>
-        let currentPlayer = 'X';
-        let board = ['', '', '', '', '', '', '', '', ''];
-        let active = true;
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        let currentPlayer = "X";
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
 
-        function makeMove(element, index) {
-            if (board[index] === '' && active) {
-                board[index] = currentPlayer;
-                element.innerText = currentPlayer;
-                checkWinner();
-                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-                if(active) document.getElementById('status').innerText = `প্লেয়ার ${currentPlayer} এর পালা`;
-            }
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function handleCellClick(e) {
+            const clickedCell = e.target;
+            const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
+            if (gameState[clickedIndex] !== "" || !gameActive) return;
+            gameState[clickedIndex] = currentPlayer;
+            clickedCell.innerText = currentPlayer;
+            clickedCell.classList.add(currentPlayer.toLowerCase());
+            checkResult();
         }
 
-        function checkWinner() {
-            const winPatterns = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]];
-            for (let p of winPatterns) {
-                if (board[p[0]] && board[p[0]] === board[p[1]] && board[p[0]] === board[p[2]]) {
-                    document.getElementById('status').innerText = `অভিনন্দন! প্লেয়ার ${board[p[0]]} জিতেছে!`;
-                    active = false;
+        function checkResult() {
+            let roundWon = false;
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true; break;
                 }
             }
-            if (!board.includes('') && active) {
-                document.getElementById('status').innerText = "খেলা ড্র হয়েছে!";
-                active = false;
+            if (roundWon) {
+                statusText.innerText = `Player ${currentPlayer} Wins!`;
+                gameActive = false; return;
             }
+            if (!gameState.includes("")) {
+                statusText.innerText = "Draw!";
+                gameActive = false; return;
+            }
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            statusText.innerText = `${currentPlayer}'s Turn`;
         }
 
         function resetGame() {
-            location.reload();
+            currentPlayer = "X";
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            gameActive = true;
+            statusText.innerText = "X's Turn";
+            cells.forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove('x', 'o');
+            });
         }
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
     </script>
 </body>
 </html>
