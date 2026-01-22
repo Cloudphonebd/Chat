@@ -1,238 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CloudChatBD</title>
+    <title>Tic Tac Toe - My First Game</title>
     <style>
-        /* ১. ডিজাইন (CSS) */
-        body {
-            background-color: #0f0f0f;
-            color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        /* জ্বলজ্বলে হেডার */
-        .header-text {
-            font-size: 3rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin: 20px 0;
-            animation: colorChange 3s infinite alternate;
-        }
-
-        @keyframes colorChange {
-            0% { color: #ff0000; text-shadow: 0 0 15px #ff0000; }
-            33% { color: #00ff00; text-shadow: 0 0 15px #00ff00; }
-            66% { color: #0000ff; text-shadow: 0 0 15px #0000ff; }
-            100% { color: #ffff00; text-shadow: 0 0 15px #ffff00; }
-        }
-
-        .container {
-            width: 90%;
-            max-width: 450px;
-            background: #1a1a1a;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
-            margin-bottom: 50px;
-        }
-
-        input, select, textarea, button {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 8px;
-            border: 1px solid #333;
-            background: #252525;
-            color: white;
-            box-sizing: border-box;
-        }
-
-        button {
-            background: #007bff;
-            border: none;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        button:hover { background: #0056b3; }
-
-        .hidden { display: none; }
-
-        /* চ্যাট বক্স */
-        #chat-box {
-            height: 300px;
-            background: #000;
-            border-radius: 8px;
-            overflow-y: auto;
-            padding: 10px;
-            margin-bottom: 10px;
-            border: 1px solid #444;
-        }
-
-        .msg { margin: 8px 0; padding: 8px; border-radius: 5px; font-size: 14px; }
-        .my-msg { background: #005c4b; text-align: right; }
-        .other-msg { background: #333; }
-
-        footer {
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-            background: #000;
-            text-align: center;
-            padding: 10px;
-            color: #777;
-            font-size: 14px;
-        }
-
-        .link-btn { color: #00aaff; cursor: pointer; text-decoration: underline; font-size: 14px; }
+        body { font-family: 'Arial', sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f0f0; }
+        .board { display: grid; grid-template-columns: repeat(3, 100px); grid-gap: 5px; margin-top: 20px; }
+        .cell { width: 100px; height: 100px; background-color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; cursor: pointer; border: 2px solid #333; }
+        .cell:hover { background-color: #ddd; }
+        h1 { color: #333; }
     </style>
 </head>
 <body>
 
-    <div class="header-text">cloudchatbd</div>
-
-    <div class="container">
-        
-        <div id="signup-form">
-            <h2 style="text-align:center">Sign Up</h2>
-            <input type="email" id="s-email" placeholder="Email">
-            <input type="text" id="s-user" placeholder="Username">
-            <input type="password" id="s-pass" placeholder="Password">
-            <select id="s-gender">
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-            </select>
-            <textarea id="s-bio" placeholder="Write something about you..."></textarea>
-            <button onclick="register()">Create Account</button>
-            <p style="text-align:center">Already have an account? <span class="link-btn" onclick="showLogin()">Login</span></p>
-        </div>
-
-        <div id="login-form" class="hidden">
-            <h2 style="text-align:center">Login</h2>
-            <input type="text" id="l-user" placeholder="Username">
-            <input type="password" id="l-pass" placeholder="Password">
-            <button onclick="login()">Login</button>
-            <p style="text-align:center">New user? <span class="link-btn" onclick="showSignup()">Sign Up</span></p>
-        </div>
-
-        <div id="chat-panel" class="hidden">
-            <div style="display:flex; justify-content: space-between; align-items: center;">
-                <p id="user-display" style="color: #00ff00;"></p>
-                <button onclick="toggleProfile()" style="width: auto; padding: 5px 10px; font-size: 12px;">Edit Profile</button>
-            </div>
-
-            <div id="profile-edit" class="hidden">
-                <input type="text" id="new-bio" placeholder="Update Bio">
-                <button onclick="updateBio()" style="background: #28a745;">Save</button>
-            </div>
-
-            <div id="chat-box"></div>
-            
-            <div style="display:flex; gap: 5px;">
-                <input type="text" id="msg-input" placeholder="Type :like: for 👍">
-                <button onclick="sendMsg()" style="width: 80px;">Send</button>
-            </div>
-        </div>
-
+    <h1>কাটাকুটি খেলা (Tic Tac Toe)</h1>
+    <div class="board" id="board">
+        <div class="cell" onclick="makeMove(this, 0)"></div>
+        <div class="cell" onclick="makeMove(this, 1)"></div>
+        <div class="cell" onclick="makeMove(this, 2)"></div>
+        <div class="cell" onclick="makeMove(this, 3)"></div>
+        <div class="cell" onclick="makeMove(this, 4)"></div>
+        <div class="cell" onclick="makeMove(this, 5)"></div>
+        <div class="cell" onclick="makeMove(this, 6)"></div>
+        <div class="cell" onclick="makeMove(this, 7)"></div>
+        <div class="cell" onclick="makeMove(this, 8)"></div>
     </div>
-
-    <footer>
-        developer By (Cloud Phone BD)
-    </footer>
+    <h2 id="status">প্লেয়ার X এর পালা</h2>
+    <button onclick="resetGame()">রিসেট গেম</button>
 
     <script>
-        // ২. লজিক (JavaScript)
-        let userData = null;
+        let currentPlayer = 'X';
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let active = true;
 
-        function showLogin() {
-            document.getElementById('signup-form').classList.add('hidden');
-            document.getElementById('login-form').classList.remove('hidden');
-        }
-
-        function showSignup() {
-            document.getElementById('login-form').classList.add('hidden');
-            document.getElementById('signup-form').classList.remove('hidden');
-        }
-
-        // সাইন আপ ফাংশন
-        function register() {
-            const user = document.getElementById('s-user').value;
-            const pass = document.getElementById('s-pass').value;
-            const email = document.getElementById('s-email').value;
-            const gender = document.getElementById('s-gender').value;
-            const bio = document.getElementById('s-bio').value;
-
-            if(user && pass) {
-                // ডাটা লোকাল স্টোরেজে সেভ করা হচ্ছে
-                userData = { user, pass, email, gender, bio };
-                localStorage.setItem('chatUser', JSON.stringify(userData));
-                alert("Sign up successful!");
-                showLogin();
-            } else {
-                alert("Please fill username and password");
+        function makeMove(element, index) {
+            if (board[index] === '' && active) {
+                board[index] = currentPlayer;
+                element.innerText = currentPlayer;
+                checkWinner();
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                if(active) document.getElementById('status').innerText = `প্লেয়ার ${currentPlayer} এর পালা`;
             }
         }
 
-        // লগইন ফাংশন
-        function login() {
-            const userInp = document.getElementById('l-user').value;
-            const passInp = document.getElementById('l-pass').value;
-            const savedData = JSON.parse(localStorage.getItem('chatUser'));
-
-            if(savedData && userInp === savedData.user && passInp === savedData.pass) {
-                userData = savedData;
-                document.getElementById('login-form').classList.add('hidden');
-                document.getElementById('chat-panel').classList.remove('hidden');
-                document.getElementById('user-display').innerText = "User: " + userData.user;
-                addMsg("System", "Welcome to CloudChatBD!");
-            } else {
-                alert("Wrong Username or Password!");
+        function checkWinner() {
+            const winPatterns = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]];
+            for (let p of winPatterns) {
+                if (board[p[0]] && board[p[0]] === board[p[1]] && board[p[0]] === board[p[2]]) {
+                    document.getElementById('status').innerText = `অভিনন্দন! প্লেয়ার ${board[p[0]]} জিতেছে!`;
+                    active = false;
+                }
+            }
+            if (!board.includes('') && active) {
+                document.getElementById('status').innerText = "খেলা ড্র হয়েছে!";
+                active = false;
             }
         }
 
-        // প্রোফাইল এডিট
-        function toggleProfile() {
-            document.getElementById('profile-edit').classList.toggle('hidden');
-        }
-
-        function updateBio() {
-            const bio = document.getElementById('new-bio').value;
-            userData.bio = bio;
-            localStorage.setItem('chatUser', JSON.stringify(userData));
-            alert("Profile Bio Updated!");
-            toggleProfile();
-        }
-
-        // চ্যাট ফাংশন
-        function sendMsg() {
-            const input = document.getElementById('msg-input');
-            let text = input.value;
-
-            if(text.trim() !== "") {
-                // ইমোজি রিপ্লেসমেন্ট
-                text = text.replace(/:like:/g, "👍")
-                           .replace(/:love:/g, "❤️")
-                           .replace(/:smile:/g, "😊");
-
-                addMsg(userData.user, text, true);
-                input.value = "";
-            }
-        }
-
-        function addMsg(user, text, isMe = false) {
-            const box = document.getElementById('chat-box');
-            const div = document.createElement('div');
-            div.className = isMe ? "msg my-msg" : "msg other-msg";
-            div.innerHTML = `<strong>${user}:</strong> ${text}`;
-            box.appendChild(div);
-            box.scrollTop = box.scrollHeight;
+        function resetGame() {
+            location.reload();
         }
     </script>
 </body>
