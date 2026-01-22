@@ -3,97 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tic Tac Toe</title>
+    <title>Tic Tac Toe - Cloudphonebd</title>
     <style>
-        /* ২.৪ ডিসপ্লের জন্য বিশেষ ডিজাইন */
         body {
             font-family: Arial, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: center;
+            min-height: 100vh;
             margin: 0;
-            padding: 5px;
             background-color: #000;
             color: white;
-            overflow: hidden; /* স্ক্রিন যাতে না নড়ে */
+            overflow: hidden;
+            position: relative;
         }
 
-        /* উপরের ছোট জ্বলজ্বলে শিরোনাম */
         .header-title {
-            font-size: 1.2rem; /* সাইজ ছোট করা হয়েছে */
+            font-size: 1.2rem;
             font-weight: bold;
-            margin: 5px 0;
+            margin-bottom: 10px;
             animation: neon-glow 2s infinite alternate;
         }
 
-        #status {
-            font-size: 0.8rem;
-            margin-bottom: 5px;
+        /* জয়ী হলে মাঝখানে যে লেখা উঠবে */
+        #winner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 20px #ff00ff;
+            z-index: 10;
+            display: none; /* শুরুতে লুকানো থাকবে */
+            text-align: center;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 10px;
+            width: 80%;
         }
 
-        /* ছোট গেম বোর্ড (২৪০px এর ভেতরে ফিট হবে) */
         .game-container {
             display: grid;
-            grid-template-columns: repeat(3, 60px);
-            grid-template-rows: repeat(3, 60px);
+            grid-template-columns: repeat(3, 65px);
+            grid-template-rows: repeat(3, 65px);
             gap: 5px;
         }
 
         .cell {
-            width: 60px;
-            height: 60px;
-            background-color: #222;
+            width: 65px;
+            height: 65px;
+            background-color: #1a1a1a;
             border: 1px solid #444;
-            border-radius: 5px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
-            font-weight: bold;
+            font-size: 1.8rem;
             cursor: pointer;
         }
 
-        .cell.x { color: #ff4757; text-shadow: 0 0 5px #ff4757; }
-        .cell.o { color: #2ed573; text-shadow: 0 0 5px #2ed573; }
+        .cell.x { color: #ff4757; text-shadow: 0 0 8px #ff4757; }
+        .cell.o { color: #2ed573; text-shadow: 0 0 8px #2ed573; }
 
-        button {
-            margin-top: 10px;
-            padding: 5px 15px;
-            font-size: 0.7rem;
-            background-color: #333;
-            color: white;
-            border: 1px solid #777;
-            border-radius: 3px;
+        /* কনফেটি এনিমেশন স্টাইল */
+        .confetti {
+            position: absolute;
+            font-size: 20px;
+            animation: fall 3s linear forwards;
+            z-index: 5;
         }
 
-        /* নিচের ছোট রঙিন ফুটার */
-        footer {
-            margin-top: 15px;
-            text-align: center;
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
         }
 
+        footer { margin-top: 20px; text-align: center; }
         .footer-text {
-            font-size: 0.65rem; /* ছোট স্ক্রিনের জন্য পারফেক্ট */
+            font-size: 0.7rem;
             font-weight: bold;
             animation: neon-glow 3s infinite alternate;
-            white-space: nowrap;
         }
 
-        /* সব কালার হওয়ার এনিমেশন */
         @keyframes neon-glow {
             0% { color: #ff0000; text-shadow: 0 0 5px #ff0000; }
-            25% { color: #00ff00; text-shadow: 0 0 5px #00ff00; }
-            50% { color: #0000ff; text-shadow: 0 0 5px #0000ff; }
-            75% { color: #ffff00; text-shadow: 0 0 5px #ffff00; }
-            100% { color: #ff00ff; text-shadow: 0 0 5px #ff00ff; }
+            50% { color: #00ff00; text-shadow: 0 0 5px #00ff00; }
+            100% { color: #0000ff; text-shadow: 0 0 5px #0000ff; }
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 5px 15px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #777;
+            z-index: 11;
         }
     </style>
 </head>
 <body>
 
     <div class="header-title">Tic Tac Toe</div>
-    <div id="status">X's Turn</div>
+    
+    <div id="winner-overlay"></div>
 
     <div class="game-container" id="board">
         <div class="cell" data-index="0"></div>
@@ -107,7 +122,7 @@
         <div class="cell" data-index="8"></div>
     </div>
 
-    <button onclick="resetGame()">Reset</button>
+    <button onclick="resetGame()">Reset Game</button>
 
     <footer>
         <p class="footer-text">Developed & Owned By (Cloudphonebd)</p>
@@ -115,58 +130,72 @@
 
     <script>
         const cells = document.querySelectorAll('.cell');
-        const statusText = document.getElementById('status');
+        const winnerOverlay = document.getElementById('winner-overlay');
         let currentPlayer = "X";
         let gameState = ["", "", "", "", "", "", "", "", ""];
         let gameActive = true;
 
-        const winningConditions = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8],
-            [0, 3, 6], [1, 4, 7], [2, 5, 8],
-            [0, 4, 8], [2, 4, 6]
+        const winPatterns = [
+            [0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]
         ];
 
         function handleCellClick(e) {
-            const clickedCell = e.target;
-            const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
-            if (gameState[clickedIndex] !== "" || !gameActive) return;
-            gameState[clickedIndex] = currentPlayer;
-            clickedCell.innerText = currentPlayer;
-            clickedCell.classList.add(currentPlayer.toLowerCase());
-            checkResult();
+            const idx = e.target.getAttribute('data-index');
+            if (gameState[idx] !== "" || !gameActive) return;
+
+            gameState[idx] = currentPlayer;
+            e.target.innerText = currentPlayer;
+            e.target.classList.add(currentPlayer.toLowerCase());
+
+            checkWinner();
         }
 
-        function checkResult() {
-            let roundWon = false;
-            for (let i = 0; i < winningConditions.length; i++) {
-                const [a, b, c] = winningConditions[i];
-                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
-                    roundWon = true; break;
+        function checkWinner() {
+            let won = false;
+            for (let p of winPatterns) {
+                if (gameState[p[0]] && gameState[p[0]] === gameState[p[1]] && gameState[p[0]] === gameState[p[2]]) {
+                    won = true; break;
                 }
             }
-            if (roundWon) {
-                statusText.innerText = `Player ${currentPlayer} Wins!`;
-                gameActive = false; return;
+
+            if (won) {
+                showWinner(`${currentPlayer} Wins! 🎉`);
+                gameActive = false;
+                startConfetti();
+            } else if (!gameState.includes("")) {
+                showWinner("Draw! 🤝");
+                gameActive = false;
+            } else {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
             }
-            if (!gameState.includes("")) {
-                statusText.innerText = "Draw!";
-                gameActive = false; return;
+        }
+
+        function showWinner(text) {
+            winnerOverlay.innerText = text;
+            winnerOverlay.style.display = 'block';
+        }
+
+        function startConfetti() {
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.innerText = i % 2 === 0 ? "🎉" : "🎊";
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + "vw";
+                confetti.style.animationDelay = Math.random() * 2 + "s";
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
             }
-            currentPlayer = currentPlayer === "X" ? "O" : "X";
-            statusText.innerText = `${currentPlayer}'s Turn`;
         }
 
         function resetGame() {
-            currentPlayer = "X";
             gameState = ["", "", "", "", "", "", "", "", ""];
             gameActive = true;
-            statusText.innerText = "X's Turn";
-            cells.forEach(cell => {
-                cell.innerText = "";
-                cell.classList.remove('x', 'o');
-            });
+            currentPlayer = "X";
+            winnerOverlay.style.display = 'none';
+            cells.forEach(c => { c.innerText = ""; c.classList.remove('x', 'o'); });
         }
-        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+
+        cells.forEach(c => c.addEventListener('click', handleCellClick));
     </script>
 </body>
 </html>
