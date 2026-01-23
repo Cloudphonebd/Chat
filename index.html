@@ -106,7 +106,7 @@
 </head>
 <body>
 
-    <div class="header-title">Tic Tac Toe AI</div>
+    <div class="header-title">Tic Tac Toe (Medium AI)</div>
     
     <div id="winner-overlay"></div>
 
@@ -158,7 +158,7 @@
                 turn(square.target.dataset.index, huPlayer);
                 if (!checkWin(origBoard, huPlayer) && !checkTie()) {
                     setTimeout(() => {
-                        turn(bestSpot(), aiPlayer);
+                        turn(mediumAiSpot(), aiPlayer); // এখানে মিডিয়াম এআই ব্যবহার হয়েছে
                     }, 500);
                 }
             }
@@ -208,54 +208,48 @@
             return origBoard.filter(s => typeof s == 'number');
         }
 
-        function bestSpot() {
-            return minimax(origBoard, aiPlayer).index;
+        // --- মিডিয়াম এআই লজিক ---
+        function mediumAiSpot() {
+            let available = emptySquares();
+            
+            // ৫০% সময় সে সেরা চাল (Minimax) দিবে, ৫০% সময় সে সাধারণ চাল দিবে।
+            let difficulty = Math.random();
+            if (difficulty > 0.5) {
+                return minimax(origBoard, aiPlayer).index;
+            } else {
+                return available[Math.floor(Math.random() * available.length)];
+            }
         }
 
-        // Minimax Algorithm - AI কে অপরাজেয় করার জন্য
         function minimax(newBoard, player) {
             var availSpots = emptySquares();
-
-            if (checkWin(newBoard, huPlayer)) {
-                return {score: -10};
-            } else if (checkWin(newBoard, aiPlayer)) {
-                return {score: 10};
-            } else if (availSpots.length === 0) {
-                return {score: 0};
-            }
+            if (checkWin(newBoard, huPlayer)) return {score: -10};
+            else if (checkWin(newBoard, aiPlayer)) return {score: 10};
+            else if (availSpots.length === 0) return {score: 0};
+            
             var moves = [];
             for (var i = 0; i < availSpots.length; i++) {
                 var move = {};
                 move.index = newBoard[availSpots[i]];
                 newBoard[availSpots[i]] = player;
-
-                if (player == aiPlayer) {
-                    var result = minimax(newBoard, huPlayer);
-                    move.score = result.score;
-                } else {
-                    var result = minimax(newBoard, aiPlayer);
-                    move.score = result.score;
-                }
-
+                if (player == aiPlayer) move.score = minimax(newBoard, huPlayer).score;
+                else move.score = minimax(newBoard, aiPlayer).score;
                 newBoard[availSpots[i]] = move.index;
                 moves.push(move);
             }
-
             var bestMove;
             if(player === aiPlayer) {
                 var bestScore = -10000;
                 for(var i = 0; i < moves.length; i++) {
                     if (moves[i].score > bestScore) {
-                        bestScore = moves[i].score;
-                        bestMove = i;
+                        bestScore = moves[i].score; bestMove = i;
                     }
                 }
             } else {
                 var bestScore = 10000;
                 for(var i = 0; i < moves.length; i++) {
                     if (moves[i].score < bestScore) {
-                        bestScore = moves[i].score;
-                        bestMove = i;
+                        bestScore = moves[i].score; bestMove = i;
                     }
                 }
             }
