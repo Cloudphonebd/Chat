@@ -1,3 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Cloudphonebd</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #000;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            animation: neon-glow 2s infinite alternate;
+        }
+
+        #winner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 20px #ff00ff;
+            z-index: 100;
+            display: none;
+            text-align: center;
+            background: rgba(0,0,0,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            width: 80%;
+            border: 1px solid #ff00ff;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(3, 65px);
+            grid-template-rows: repeat(3, 65px);
+            gap: 5px;
+        }
+
+        .cell {
+            width: 65px;
+            height: 65px;
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .cell.x { color: #ff4757; text-shadow: 0 0 8px #ff4757; }
+        .cell.o { color: #2ed573; text-shadow: 0 0 8px #2ed573; }
+
+        .confetti {
+            position: absolute;
+            font-size: 20px;
+            animation: fall 3s linear forwards;
+            z-index: 5;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        footer { margin-top: 20px; text-align: center; }
+        .footer-text {
+            font-size: 0.7rem;
+            font-weight: bold;
+            animation: neon-glow 3s infinite alternate;
+        }
+
+        @keyframes neon-glow {
+            0% { color: #ff0000; text-shadow: 0 0 5px #ff0000; }
+            50% { color: #00ff00; text-shadow: 0 0 5px #00ff00; }
+            100% { color: #0000ff; text-shadow: 0 0 5px #0000ff; }
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 5px 15px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #777;
+            z-index: 11;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">Tic Tac Toe AI</div>
+    
+    <div id="winner-overlay"></div>
+
     <div class="game-container" id="board">
         <div class="cell" data-index="0"></div>
         <div class="cell" data-index="1"></div>
@@ -19,48 +131,135 @@
     <script>
         const cells = document.querySelectorAll('.cell');
         const winnerOverlay = document.getElementById('winner-overlay');
-        let currentPlayer = "X";
-        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let huPlayer = "X";
+        let aiPlayer = "O";
+        let origBoard;
         let gameActive = true;
 
         const winPatterns = [
             [0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]
         ];
 
-        function handleCellClick(e) {
-            const idx = e.target.getAttribute('data-index');
-            if (gameState[idx] !== "" || !gameActive) return;
+        startGame();
 
-            gameState[idx] = currentPlayer;
-            e.target.innerText = currentPlayer;
-            e.target.classList.add(currentPlayer.toLowerCase());
-
-            checkWinner();
+        function startGame() {
+            gameActive = true;
+            winnerOverlay.style.display = 'none';
+            origBoard = Array.from(Array(9).keys());
+            for (let i = 0; i < cells.length; i++) {
+                cells[i].innerText = '';
+                cells[i].classList.remove('x', 'o');
+                cells[i].addEventListener('click', turnClick, false);
+            }
         }
 
-        function checkWinner() {
-            let won = false;
-            for (let p of winPatterns) {
-                if (gameState[p[0]] && gameState[p[0]] === gameState[p[1]] && gameState[p[0]] === gameState[p[2]]) {
-                    won = true; break;
+        function turnClick(square) {
+            if (typeof origBoard[square.target.dataset.index] == 'number' && gameActive) {
+                turn(square.target.dataset.index, huPlayer);
+                if (!checkWin(origBoard, huPlayer) && !checkTie()) {
+                    setTimeout(() => {
+                        turn(bestSpot(), aiPlayer);
+                    }, 500);
                 }
             }
+        }
 
-            if (won) {
-                showWinner(`${currentPlayer} Wins! 🎉`);
-                gameActive = false;
-                startConfetti();
-            } else if (!gameState.includes("")) {
-                showWinner("Draw! 🤝");
-                gameActive = false;
-            } else {
-                currentPlayer = currentPlayer === "X" ? "O" : "X";
+        function turn(squareId, player) {
+            origBoard[squareId] = player;
+            document.querySelector(`[data-index='${squareId}']`).innerText = player;
+            document.querySelector(`[data-index='${squareId}']`).classList.add(player.toLowerCase());
+            let gameWon = checkWin(origBoard, player);
+            if (gameWon) gameOver(gameWon);
+        }
+
+        function checkWin(board, player) {
+            let plays = board.reduce((a, e, i) => (e === player) ? a.concat(i) : a, []);
+            let gameWon = null;
+            for (let [index, win] of winPatterns.entries()) {
+                if (win.every(elem => plays.indexOf(elem) > -1)) {
+                    gameWon = {index: index, player: player};
+                    break;
+                }
             }
+            return gameWon;
+        }
+
+        function gameOver(gameWon) {
+            gameActive = false;
+            showWinner(gameWon.player == huPlayer ? "You Win! 🎉" : "AI Wins! 🤖");
+            if(gameWon.player == huPlayer) startConfetti();
         }
 
         function showWinner(text) {
             winnerOverlay.innerText = text;
             winnerOverlay.style.display = 'block';
+        }
+
+        function checkTie() {
+            if (emptySquares().length == 0) {
+                gameActive = false;
+                showWinner("Draw! 🤝");
+                return true;
+            }
+            return false;
+        }
+
+        function emptySquares() {
+            return origBoard.filter(s => typeof s == 'number');
+        }
+
+        function bestSpot() {
+            return minimax(origBoard, aiPlayer).index;
+        }
+
+        // Minimax Algorithm - AI কে অপরাজেয় করার জন্য
+        function minimax(newBoard, player) {
+            var availSpots = emptySquares();
+
+            if (checkWin(newBoard, huPlayer)) {
+                return {score: -10};
+            } else if (checkWin(newBoard, aiPlayer)) {
+                return {score: 10};
+            } else if (availSpots.length === 0) {
+                return {score: 0};
+            }
+            var moves = [];
+            for (var i = 0; i < availSpots.length; i++) {
+                var move = {};
+                move.index = newBoard[availSpots[i]];
+                newBoard[availSpots[i]] = player;
+
+                if (player == aiPlayer) {
+                    var result = minimax(newBoard, huPlayer);
+                    move.score = result.score;
+                } else {
+                    var result = minimax(newBoard, aiPlayer);
+                    move.score = result.score;
+                }
+
+                newBoard[availSpots[i]] = move.index;
+                moves.push(move);
+            }
+
+            var bestMove;
+            if(player === aiPlayer) {
+                var bestScore = -10000;
+                for(var i = 0; i < moves.length; i++) {
+                    if (moves[i].score > bestScore) {
+                        bestScore = moves[i].score;
+                        bestMove = i;
+                    }
+                }
+            } else {
+                var bestScore = 10000;
+                for(var i = 0; i < moves.length; i++) {
+                    if (moves[i].score < bestScore) {
+                        bestScore = moves[i].score;
+                        bestMove = i;
+                    }
+                }
+            }
+            return moves[bestMove];
         }
 
         function startConfetti() {
@@ -76,14 +275,8 @@
         }
 
         function resetGame() {
-            gameState = ["", "", "", "", "", "", "", "", ""];
-            gameActive = true;
-            currentPlayer = "X";
-            winnerOverlay.style.display = 'none';
-            cells.forEach(c => { c.innerText = ""; c.classList.remove('x', 'o'); });
+            startGame();
         }
-
-        cells.forEach(c => c.addEventListener('click', handleCellClick));
     </script>
 </body>
 </html>
